@@ -12,7 +12,7 @@
 <meta property="og:image" content="https://pedroterra.vercel.app/og.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='7' fill='%230d0d0d'/><g fill='%23ff6114'><circle cx='16' cy='16' r='3'/><rect x='14.2' y='3.5' width='3.6' height='8.2' rx='1'/><rect x='14.2' y='3.5' width='3.6' height='8.2' rx='1' transform='rotate(72 16 16)'/><rect x='14.2' y='3.5' width='3.6' height='8.2' rx='1' transform='rotate(144 16 16)'/><rect x='14.2' y='3.5' width='3.6' height='8.2' rx='1' transform='rotate(216 16 16)'/><rect x='14.2' y='3.5' width='3.6' height='8.2' rx='1' transform='rotate(288 16 16)'/></g></svg>">
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@200;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@200;400;600&display=swap" rel="stylesheet">
 <style>
 @media(pointer:fine){
 *{cursor:none!important}
@@ -31,11 +31,12 @@
 @keyframes girar{to{transform:rotate(360deg)}}
 :root{box-sizing:border-box;color-scheme:dark;--bg:#090b12;--txt:#edf0f7;--soft:#d3d8e6;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:inherit}
-body{margin:0;background:var(--bg);color:var(--txt);font:400 1rem/1.6 Inter Tight,system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--txt);font:400 1rem/1.6 'Inter',system-ui,sans-serif}
+header b,h1,.proj{letter-spacing:-.03em}
 html{scrollbar-width:none}html::-webkit-scrollbar{display:none}
 body::after{content:"";position:fixed;inset:1.5rem 1.5rem 2.2rem;border:1px solid #777;box-shadow:0 0 0 100vmax var(--bg);pointer-events:none}
 canvas{position:fixed;inset:0;width:100%;height:100%;z-index:-1;clip-path:inset(1.5rem 1.5rem 2.2rem)}
-a{color:inherit;text-underline-offset:4px}
+a{color:inherit;text-underline-offset:4px;-webkit-tap-highlight-color:transparent}
 header{position:fixed;top:0;left:0;padding:3rem 3.5rem}
 header b{display:block;font-weight:200;font-size:clamp(2.8rem,5vw,6rem);line-height:1.1}
 nav{margin-top:2rem;display:grid;gap:.2rem;justify-items:start}
@@ -59,7 +60,14 @@ article.on .txt>:nth-child(n+4){animation-delay:.3s}
 #home.on{position:fixed;right:3.5rem;bottom:4.5rem;margin:0}
 .bio{width:fit-content;margin:0 0 0 auto;text-align:left;font-size:.85rem;font-weight:600;color:var(--txt);text-shadow:0 0 8px var(--bg)}
 @keyframes surgir{from{opacity:0;translate:0 8px}}
-@media(max-width:40rem){header{position:static;padding:3rem 2.5rem 0}main{margin:0;height:auto;min-height:60vh;overflow:visible;padding:2rem 2.5rem 4rem;-webkit-mask-image:none;mask-image:none}#home.on{position:static}}
+@media(max-width:40rem){
+  body::after{inset:.8rem .8rem 1.8rem}
+  canvas{clip-path:inset(.8rem .8rem 1.8rem)}
+  header{position:static;padding:2.2rem 1.8rem 0}
+  main{margin:0;height:auto;min-height:60vh;overflow:visible;padding:1.8rem 1.8rem 3.5rem;-webkit-mask-image:none;mask-image:none}
+  #home.on{position:static}
+  footer{left:.8rem;bottom:.4rem}
+}
 @media(prefers-reduced-motion:reduce){article.on,article.on *{animation:none!important}}
 .voltar{display:inline-block;margin-bottom:1.2rem;font-size:.85rem;text-decoration:none;opacity:.65;transition:opacity .2s}
 .voltar:hover{opacity:1}
@@ -71,9 +79,28 @@ article.on .txt>:nth-child(n+4){animation-delay:.3s}
 .acoes{margin-top:1.5rem}
 .acoes a{font-weight:600;transition:color .2s}
 .acoes a:hover{color:#ff6114}
+#intro{display:none}
+@media(max-width:40rem){
+  #intro{
+    position:fixed;inset:0;z-index:99999;background:#05070c;
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.35rem;
+    animation:intro-sair .9s ease 2.2s forwards;
+  }
+  #intro span{
+    font-weight:200;font-size:2.4rem;letter-spacing:-.03em;color:var(--txt);
+    opacity:0;animation:intro-txt 1.2s ease .35s forwards;
+  }
+  #intro small{
+    font-size:.8rem;letter-spacing:.25em;text-transform:uppercase;color:var(--soft);
+    opacity:0;animation:intro-txt 1.2s ease .75s forwards;
+  }
+  @keyframes intro-txt{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
+  @keyframes intro-sair{to{opacity:0;visibility:hidden;pointer-events:none}}
+}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><span>Pedro Terra</span><small>Portfólio</small></div>
 <canvas id="c" aria-hidden="true"></canvas>
 <header><b>Pedro Terra</b>Desenvolvedor Web
 <nav><a href="#home">Home</a><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a><a href="#faq">FAQ</a></nav></header>
@@ -145,6 +172,7 @@ function route(){
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+aba?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   goal=id==='hype'?tints[0]:id==='contabilidade'?tints[1]:id==='faq'?tints[2]:[.6,.65,.8];
   document.querySelector('main').scrollTop=0;
+  window.scrollTo(0,0);
 }
 addEventListener('hashchange',route);route();
 document.querySelectorAll('.proj').forEach(a=>{a.onmouseenter=a.onfocus=()=>goal=tints[a.dataset.c];a.onmouseleave=a.onblur=()=>{if(location.hash==='#projetos')goal=[.6,.65,.8]}});
@@ -195,7 +223,7 @@ const c=document.getElementById('c'),g=c.getContext('webgl');
 if(g){
   const p=g.createProgram();
   [[g.VERTEX_SHADER,'attribute vec2 v;void main(){gl_Position=vec4(v,0,1);}'],
-  [g.FRAGMENT_SHADER,`precision mediump float;
+[g.FRAGMENT_SHADER,`precision highp float;
 uniform vec2 r, pm;
 uniform float t;
 uniform vec3 k, tr[16];
@@ -211,16 +239,13 @@ void main(){
     glow += f;
   }
   vec2 u = uv + (pm - 0.5) * 0.03 - push;
-  float s = t * .45;
-  vec2 q = u + vec2(.12 * sin(u.y * 4. + s * .7), .14 * sin(u.x * 3. - s));
-  float w = q.y * 7. + 2.2 * sin(q.x * 2.6 + s * .6) + 1.3 * sin(q.x * 4.3 - q.y * 3. - s * .8);
-  float o = .5 + .5 * sin(w);
-  float m = .55 + .45 * sin(q.x * 3. - q.y * 2. + s * .5);
-  float l = pow(o, 2.5) * m * .75 + min(glow, 1.0) * .18;
-  vec3 h = fract(gl_FragCoord.xyx * .1031);
-  h += dot(h, h.yzx + 33.33);
-  float n = fract((h.x + h.y) * h.z);
-  gl_FragColor = vec4(vec3(.035, .043, .07) + k * l * (.1 + n * 1.5), 1);
+  float s = t * .28;
+  vec2 q = u + vec2(.25 * sin(u.y * 2.2 + s * .6), .25 * cos(u.x * 2.0 - s * .5));
+  float w1 = .5 + .5 * sin(q.x * 2.4 + q.y * 1.8 + s * .4);
+  float w2 = .5 + .5 * cos(q.x * 1.5 - q.y * 2.6 - s * .3);
+  float l = pow(w1 * w2, 1.4) * .85 + min(glow, 1.0) * .15;
+  float n = fract(sin(dot(gl_FragCoord.xy, vec2(12.9898, 78.233))) * 43758.5453);
+  gl_FragColor = vec4(vec3(.035, .043, .07) + k * l * (.35 + n * .75), 1);
 }`]].forEach(([y,s])=>{const h=g.createShader(y);g.shaderSource(h,s);g.compileShader(h);g.attachShader(p,h)});
 
   g.linkProgram(p);g.useProgram(p);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());
