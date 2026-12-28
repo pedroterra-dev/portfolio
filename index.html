@@ -196,11 +196,20 @@ if(performance.getEntriesByType('navigation')[0]?.type==='reload')history.replac
 addEventListener('hashchange',route);route();
 document.querySelectorAll('.proj').forEach(a=>{a.onmouseenter=a.onfocus=()=>goal=tints[a.dataset.c];a.onmouseleave=a.onblur=()=>{if(location.hash==='#projetos')goal=[.6,.65,.8]}});
 
-// Cursor Odradek fixo + dados do rastro
+// Cursor Odradek + mapa de dano das linhas do fundo
 const c=document.getElementById('c'),cur=document.getElementById('odradek');
-let mx=.5,my=.5,smx=.5,smy=.5,idx=0,lastX=-1,lastY=-1;
-const trData=new Float32Array(16*3);
-for(let i=0;i<16;i++){trData[i*3]=-1;trData[i*3+1]=-1;trData[i*3+2]=0}
+let mx=.5,my=.5,smx=.5,smy=.5,ultX=null,ultY=null;
+const DANO_RAIO=18;   // tamanho da área danificada, em px
+const DANO_VOLTA=2.2; // quanto maior, mais devagar as linhas se recompõem
+const DW=480,DH=270,dano=new Float32Array(DW*DH),danoTex=new Uint8Array(DW*DH);
+function danificar(x,y){
+  const w=c.clientWidth,h=c.clientHeight,gx=x/w*DW,gy=(1-y/h)*DH,rx=DANO_RAIO/w*DW,ry=DANO_RAIO/h*DH;
+  for(let j=Math.max(0,Math.floor(gy-ry));j<=Math.min(DH-1,Math.ceil(gy+ry));j++)
+    for(let i=Math.max(0,Math.floor(gx-rx));i<=Math.min(DW-1,Math.ceil(gx+rx));i++){
+      const d=Math.hypot((i+.5-gx)/rx,(j+.5-gy)/ry);
+      if(d<1){const f=Math.min(1,(1-d)*1.8),k=j*DW+i;if(f>dano[k])dano[k]=f}
+    }
+}
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 addEventListener('pointermove',e=>{
@@ -211,15 +220,14 @@ addEventListener('pointermove',e=>{
     cur.classList.add('on');
     cur.classList.toggle('hover',!!e.target.closest('a,button'));
   }
-  if(!still&&Math.hypot(mx-lastX,my-lastY)>0.015){
-    trData[idx*3]=mx;
-    trData[idx*3+1]=my;
-    trData[idx*3+2]=1;
-    idx=(idx+1)%16;
-    lastX=mx;lastY=my;
+  if(!still){
+    const x0=ultX??e.clientX,y0=ultY??e.clientY,n=Math.max(1,Math.ceil(Math.hypot(e.clientX-x0,e.clientY-y0)/(DANO_RAIO*.35)));
+    for(let i=1;i<=n;i++)danificar(x0+(e.clientX-x0)*i/n,y0+(e.clientY-y0)*i/n);
+    ultX=e.clientX;ultY=e.clientY;
   }
 },{passive:true});
-document.addEventListener('mouseleave',()=>cur&&cur.classList.remove('on'));
+document.addEventListener('mouseleave',()=>{ultX=ultY=null;cur&&cur.classList.remove('on')});
+addEventListener('pointerdown',e=>{if(e.pointerType==='touch')ultX=ultY=null});
 addEventListener('pointerdown',()=>cur&&cur.classList.add('down'));
 addEventListener('pointerup',()=>cur&&cur.classList.remove('down'));
 addEventListener('pointercancel',()=>cur&&cur.classList.remove('down'));
@@ -274,27 +282,24 @@ if(g){
   [g.FRAGMENT_SHADER,`precision highp float;
 uniform vec2 r, pm;
 uniform float t;
-uniform vec3 k, tr[16];
+uniform vec3 k;
 uniform vec4 bt[12];
-uniform sampler2D handTex;
+uniform sampler2D handTex, danoTex;
 
 void main(){
   vec2 uv = gl_FragCoord.xy / r;
-  vec2 asp = vec2(r.x / r.y, 1.0);
-  vec2 push = vec2(0.0);
-  float glow = 0.0;
-  for(int i = 0; i < 16; i++){
-    vec2 d = (uv - tr[i].xy) * asp;
-    float f = tr[i].z * smoothstep(0.06, 0.0, length(d));
-    push += d * f * 0.8;
-    glow += f;
-  }
-  vec2 u = uv + (pm - 0.5) * 0.04 - push;
+  float dano = smoothstep(0.0, 1.0, texture2D(danoTex, uv).r);
+
+  // onde há dano, cada grão é jogado para longe e volta conforme o dano some
+  vec3 e = fract(gl_FragCoord.yxy * vec3(.1031, .1030, .0973));
+  e += dot(e, e.yxz + 33.33);
+  vec2 solto = fract((e.xx + e.yz) * e.zy) - 0.5;
+  vec2 u = uv + (pm - 0.5) * 0.04 + solto * dano * ${(DANO_RAIO*2.5).toFixed(1)} / r;
   vec2 scale = r / min(r.x, r.y);
   vec2 p = (u - 0.5) * scale * 0.85;
 
   float alt = sin(p.x * 5.0 + sin(p.y * 4.0 + t * 0.12)) + sin(p.y * 6.0 + sin(p.x * 3.0 - t * 0.1));
-  float odradek = smoothstep(0.09, 0.0, abs(fract(alt * 1.8) - 0.5)) * 0.4;
+  float odradek = smoothstep(0.09, 0.0, abs(fract(alt * 1.8) - 0.5)) * 0.4 * (1.0 - dano * 0.75);
 
   // Mãos BT granuladas
   float hands = 0.0;
@@ -314,7 +319,7 @@ void main(){
     }
   }
 
-  float l = clamp(max(odradek, hands) + min(glow, 1.0) * 0.45, 0.0, 1.0);
+  float l = clamp(max(odradek, hands), 0.0, 1.0);
 
   // Granulado pontilhado
   vec3 h = fract(gl_FragCoord.xyx * .1031);
@@ -329,8 +334,17 @@ void main(){
   g.bufferData(g.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),g.STATIC_DRAW);
   g.enableVertexAttribArray(0);g.vertexAttribPointer(0,2,g.FLOAT,false,0,0);
 
-  const U=n=>g.getUniformLocation(p,n),R=U('r'),T=U('t'),K=U('k'),PM=U('pm'),TR=U('tr'),BT=U('bt');
+  const U=n=>g.getUniformLocation(p,n),R=U('r'),T=U('t'),K=U('k'),PM=U('pm'),BT=U('bt');
   g.uniform1i(U('handTex'),0);
+
+  g.activeTexture(g.TEXTURE1);
+  g.bindTexture(g.TEXTURE_2D,g.createTexture());
+  g.pixelStorei(g.UNPACK_FLIP_Y_WEBGL,false);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MIN_FILTER,g.LINEAR);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_MAG_FILTER,g.LINEAR);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_S,g.CLAMP_TO_EDGE);
+  g.texParameteri(g.TEXTURE_2D,g.TEXTURE_WRAP_T,g.CLAMP_TO_EDGE);
+  g.uniform1i(U('danoTex'),1);
 
   const btData=new Float32Array(12*4);
   const btMeta=Array.from({length:12},()=>({age:99,max:4.5,side:1}));
@@ -369,7 +383,9 @@ void main(){
     col=col.map((v,i)=>v+(goal[i]-v)*.05);
     smx+=(mx-smx)*.06;
     smy+=(my-smy)*.06;
-    for(let i=0;i<16;i++)trData[i*3+2]*=.94;
+    const cura=Math.exp(-dt/DANO_VOLTA);
+    for(let i=0;i<dano.length;i++){dano[i]*=cura;danoTex[i]=dano[i]*255}
+    g.texImage2D(g.TEXTURE_2D,0,g.LUMINANCE,DW,DH,0,g.LUMINANCE,g.UNSIGNED_BYTE,danoTex);
 
     for(let i=0;i<12;i++){
       const m=btMeta[i];
@@ -385,7 +401,6 @@ void main(){
     g.uniform2f(PM,smx,smy);
     g.uniform1f(T,still?0:ms/1000);
     g.uniform3fv(K,col);
-    g.uniform3fv(TR,trData);
     g.uniform4fv(BT,btData);
     g.drawArrays(g.TRIANGLES,0,3);
     requestAnimationFrame(draw);
