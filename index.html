@@ -3,6 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090b12">
 <title>Pedro Terra | Desenvolvedor Web</title>
 <meta name="description" content="Desenvolvedor Web — projetos, experiência e contato.">
 <meta property="og:title" content="Pedro Terra | Desenvolvedor Web">
@@ -63,14 +64,6 @@ article.on .txt>:nth-child(n+4){animation-delay:.3s}
 #home.on{position:fixed;right:3.5rem;bottom:5.2rem;margin:0}
 .bio{width:fit-content;margin:0 0 0 auto;text-align:left;font-size:.85rem;font-weight:600;color:var(--txt);text-shadow:0 0 8px var(--bg)}
 @keyframes surgir{from{opacity:0;translate:0 8px}}
-@media(max-width:40rem){
-  body::after{inset:.8rem .8rem 1.8rem}
-  canvas{clip-path:inset(.8rem .8rem 1.8rem)}
-  header{position:static;padding:2.2rem 1.8rem 0}
-  main{margin:0;height:auto;min-height:60vh;overflow:visible;padding:1.8rem 1.8rem 3.5rem;-webkit-mask-image:none;mask-image:none}
-  #home.on{position:static}
-  footer{left:.8rem;bottom:.4rem}
-}
 @media(prefers-reduced-motion:reduce){article.on,article.on *,#intro,#intro *{animation:none!important}#intro{display:none}}
 .voltar{display:inline-block;margin-bottom:1.2rem;font-size:.85rem;text-decoration:none;opacity:.65;transition:opacity .2s}
 .voltar:hover{opacity:1}
@@ -98,6 +91,37 @@ article.on .txt>:nth-child(n+4){animation-delay:.3s}
 @keyframes intro-txt{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
 @keyframes intro-sair{to{opacity:0;visibility:hidden;pointer-events:none}}
 header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(2rem,3.5vw,4rem)}
+
+/* Celular: em pé ou deitado */
+@media(max-width:40rem),(max-height:30rem) and (pointer:coarse){
+  :root{--lado:1.6rem;--barra:calc(3.4rem + env(safe-area-inset-bottom,0px));padding:0}
+  body{display:flex;flex-direction:column;min-height:100vh;min-height:100svh}
+  body::after{inset:calc(.8rem + env(safe-area-inset-top,0px)) .8rem var(--barra)}
+  canvas{height:100vh;height:100lvh;clip-path:none;transition:opacity .6s}
+  body:not(:has(#home.on)) canvas{opacity:.45}
+  header{position:static;padding:calc(2.2rem + env(safe-area-inset-top,0px)) var(--lado) 0}
+
+  /* menu na faixa de baixo, fora da moldura */
+  nav{position:fixed;z-index:2;left:.8rem;right:.8rem;bottom:env(safe-area-inset-bottom,0px);height:3.4rem;margin:0;display:flex;justify-content:space-between;gap:0}
+  nav a{position:relative;display:flex;align-items:center;padding:0 .5rem;font-size:.95rem;color:#a4abbd}
+  nav a:hover{opacity:1}
+  nav a[aria-current]{color:var(--txt)}
+  nav a[aria-current]::before{content:"";position:absolute;top:.45rem;left:50%;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:currentColor}
+
+  main{flex:1;margin:0;height:auto;overflow:visible;text-align:left;padding:2.5rem var(--lado) 1.5rem;-webkit-mask-image:none;mask-image:none}
+  article.on{margin:0}
+  #home.on{position:static;margin:auto 0 0}
+  .bio{margin:0;font-size:1.05rem;line-height:1.55}
+  .bio a{display:inline-block;padding:.7rem 0}
+  .txt{margin:0}
+  .proj{margin:0;padding:.3rem 0}
+  .proj+small{display:block;font-size:.95rem;color:var(--soft);margin-bottom:2rem}
+  .voltar{margin:-.7rem 0 .3rem;padding:.7rem 1rem .7rem 0;font-size:.95rem;opacity:.8}
+  .acoes a{display:inline-block;padding:.7rem 0}
+  #contato p{margin:0}
+  #contato p a{display:inline-block;padding:.65rem 0;font-size:1.1rem}
+  footer{position:static;z-index:auto;padding:0 var(--lado) calc(var(--barra) + 1rem)}
+}
 </style>
 </head>
 <body>
@@ -136,7 +160,7 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
 <p><a id="email-link" href="mailto:dev.pedroterra@gmail.com" title="Clique para copiar">dev.pedroterra@gmail.com</a><span id="copiado-msg" class="copiado-msg">Copiado!</span></p>
 <p><a href="https://www.linkedin.com/in/phtstack/" target="_blank" rel="noopener">LinkedIn</a></p>
 <p><a href="https://github.com/pedroterra-dev" target="_blank" rel="noopener">GitHub</a></p>
-<p><a href="curriculo.pdf" download="Curriculo-Pedro-Terra.pdf">Baixar currículo</a></p>
+<p><a href="Curriculo.pdf" download="Curriculo-Pedro-Terra.pdf">Baixar currículo</a></p>
 </div></article>
 
 <article id="faq"><div class="txt"><h1>FAQ</h1>
@@ -182,15 +206,15 @@ addEventListener('hashchange',route);route();
 document.querySelectorAll('.proj').forEach(a=>{a.onmouseenter=a.onfocus=()=>goal=tints[a.dataset.c];a.onmouseleave=a.onblur=()=>{if(location.hash==='#projetos')goal=[.6,.65,.8]}});
 
 // Cursor Odradek fixo + dados do rastro
-const cur=document.getElementById('odradek');
+const c=document.getElementById('c'),cur=document.getElementById('odradek');
 let mx=.5,my=.5,smx=.5,smy=.5,idx=0,lastX=-1,lastY=-1;
 const trData=new Float32Array(16*3);
 for(let i=0;i<16;i++){trData[i*3]=-1;trData[i*3+1]=-1;trData[i*3+2]=0}
 const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 addEventListener('pointermove',e=>{
-  mx=e.clientX/innerWidth;
-  my=1-e.clientY/innerHeight;
+  mx=e.clientX/c.clientWidth;
+  my=1-e.clientY/c.clientHeight;
   if(cur){
     cur.style.transform=`translate3d(${e.clientX}px,${e.clientY}px,0)`;
     cur.classList.add('on');
@@ -213,7 +237,7 @@ const emailLink=document.getElementById('email-link'),copiadoMsg=document.getEle
 let copiadoTimer;
 if(emailLink&&copiadoMsg){
   emailLink.onclick=e=>{
-    if(!navigator.clipboard)return;
+    if(!navigator.clipboard||matchMedia('(pointer:coarse)').matches)return; // no celular abre o app de e-mail
     e.preventDefault();
     navigator.clipboard.writeText(emailLink.textContent).then(()=>{
       copiadoMsg.classList.add('on');
@@ -224,7 +248,7 @@ if(emailLink&&copiadoMsg){
 }
 
 // Fundo WebGL com Odradek + mãos BT granuladas (textura anatômica)
-const c=document.getElementById('c'),g=c.getContext('webgl');
+const g=c.getContext('webgl');
 if(g){
   const hc=document.createElement('canvas');
   hc.width=hc.height=128;
@@ -348,8 +372,8 @@ void main(){
   (function draw(ms){
     const dt=lastMs?Math.min((ms-lastMs)/1000,0.1):0.016;
     lastMs=ms;
-    if(c.width!==innerWidth||c.height!==innerHeight){
-      c.width=innerWidth;c.height=innerHeight;g.viewport(0,0,c.width,c.height);
+    if(c.width!==c.clientWidth||c.height!==c.clientHeight){
+      c.width=c.clientWidth;c.height=c.clientHeight;g.viewport(0,0,c.width,c.height);
     }
     col=col.map((v,i)=>v+(goal[i]-v)*.05);
     smx+=(mx-smx)*.06;
