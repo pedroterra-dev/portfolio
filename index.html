@@ -91,6 +91,9 @@ article.on .txt>:nth-child(n+4){animation-delay:.3s}
 @keyframes intro-txt{from{opacity:0;translate:0 10px}to{opacity:1;translate:0 0}}
 @keyframes intro-sair{to{opacity:0;visibility:hidden;pointer-events:none}}
 header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;letter-spacing:.08em;font-size:clamp(2rem,3.5vw,4rem)}
+.abrir{display:block;width:fit-content;margin:.4rem 0 0 auto;font-weight:600;transition:color .2s}
+.abrir:hover{color:#ff6114}
+.abrir+.proj{margin-top:2.6rem}
 
 /* Celular: em pé ou deitado */
 @media(max-width:40rem),(max-height:30rem) and (pointer:coarse){
@@ -115,7 +118,9 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
   .bio a{display:inline-block;padding:.7rem 0}
   .txt{margin:0}
   .proj{margin:0;padding:.3rem 0}
-  .proj+small{display:block;font-size:.95rem;color:var(--soft);margin-bottom:2rem}
+  .proj+small{display:block;font-size:.95rem;color:var(--soft)}
+  .abrir{margin:0;padding:.7rem 0}
+  .abrir+.proj{margin-top:1.5rem}
   .voltar{margin:-.7rem 0 .3rem;padding:.7rem 1rem .7rem 0;font-size:.95rem;opacity:.8}
   .acoes a{display:inline-block;padding:.7rem 0}
   #contato p{margin:0}
@@ -128,54 +133,40 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
 <div id="intro" aria-hidden="true"><span>Pedro Terra</span><small>Portfólio</small></div>
 <canvas id="c" aria-hidden="true"></canvas>
 <header><b>Pedro Terra</b>Desenvolvedor Web
-<nav><a href="#home">Home</a><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a><a href="#faq">FAQ</a></nav></header>
+<nav><a href="#home">Home</a><a href="#projetos">Projetos</a><a href="#sobre">Sobre</a><a href="#contato">Contato</a></nav></header>
 <main>
 <article id="home">
 <h1 style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)">Pedro Terra, desenvolvedor web</h1>
-<p class="bio">Nasci em 2001<br>no Paraná, Brasil.<br>Desenvolvedor web.<br>Crio projetos que<br>resolvem problemas reais,<br>do jeito mais claro possível.<br>Busco minha próxima<br>oportunidade na área.<br><a href="#projetos">Ver projetos →</a></p>
+<p class="bio">Desenvolvedor web júnior.<br>Faço sites e APIs com<br>JavaScript e Python.<br>Busco estágio ou vaga júnior,<br>remoto ou no Paraná.<br><a href="#projetos">Ver projetos →</a></p>
 </article>
 
 <article id="projetos">
-<a class="proj" href="#hype" data-c="0">Hype List</a><small>Portal de jogos, hardware e animes · 2026</small>
-<a class="proj" href="#contabilidade" data-c="1">Ativo Contabilidade</a><small>Site institucional · 2026</small>
+<a class="proj" href="#hype" data-c="0">Hype List</a><small>Portal de jogos com API própria · 2026</small>
+<a class="abrir" href="https://myhypelist.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Hype List">Abrir o site ↗</a>
+<a class="proj" href="#contabilidade" data-c="1">Ativo Contabilidade</a><small>Site para cliente · 2026</small>
+<a class="abrir" href="https://ativocontabilidade.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Ativo Contabilidade">Abrir o site ↗</a>
 </article>
 
 <article id="hype"><div class="txt"><a class="voltar" href="#projetos">← Voltar</a><h1>Hype List</h1><p>Um portal que criei para uso pessoal, reunindo o que acompanho sobre jogos, hardware e animes: calendário de lançamentos, promoções de várias plataformas e as notícias mais recentes.</p>
-<h2>O que eu fiz</h2><p>Criei o site e uma API própria que busca as notícias mais recentes de hardware, jogos e animes.</p>
-<h2>Tecnologias</h2><div class="tags"><span>Python</span><span>API própria</span><span>Gemini API</span><span>RSS</span><span>JSON</span><span>RAWG</span><span>CheapShark</span></div>
+<p class="acoes"><a href="https://myhypelist.vercel.app" target="_blank" rel="noopener">Abrir o site ↗</a></p>
+<h2>O que eu fiz</h2><p>Criei o projeto inteiro, do front-end ao back-end, com uma API de notícias própria, em Python, atualizada automaticamente pelo GitHub Actions.</p>
+<h2>Tecnologias</h2><div class="tags"><span>Python</span><span>API própria</span><span>Gemini API</span><span>GitHub Actions</span><span>RSS</span><span>JSON</span><span>RAWG</span><span>CheapShark</span></div>
 <h2>Desafio</h2><p>Fazer a API funcionar de ponta a ponta: ela busca notícias recentes em fontes de várias partes do mundo, e o texto precisa chegar em português do Brasil e com as informações corretas.</p>
-<h2>Como resolvi</h2><p>A API lê feeds RSS públicos (título e resumo curto da própria fonte) e pede ao Gemini uma notícia original em português, usando só os fatos desse resumo, sem copiar trechos. As notícias ficam em cache num arquivo JSON, só o que é novo é escrito, e cada uma traz o nome e o link da fonte.</p>
-<p class="acoes"><a href="https://myhypelist.vercel.app" target="_blank" rel="noopener">Ver o site ↗</a></p></div></article>
+<h2>Decisão técnica</h2><p>A API lê feeds RSS públicos (título e resumo curto da própria fonte) e pede ao Gemini uma notícia original em português, usando só os fatos desse resumo, sem copiar trechos. As notícias ficam em cache num arquivo JSON, só o que é novo é escrito, e cada uma traz o nome e o link da fonte.</p></div></article>
 
-<article id="contabilidade"><div class="txt"><a class="voltar" href="#projetos">← Voltar</a><h1>Ativo Contabilidade</h1><p>Landing page institucional desenvolvida para um escritório de contabilidade, com foco em conversão e atendimento direto para MEIs, autônomos e pequenas empresas.</p>
-<h2>O que tem no site</h2><p>Apresentação inicial com indicadores do escritório, tabela comparativa (com e sem acompanhamento contábil), lista de serviços, cards de planos (MEI, Empresa e Consultoria), seção de depoimentos, perguntas frequentes (FAQ) em formato acordeão, mapa de localização incorporado e botão flutuante para contato rápido no WhatsApp.</p>
+<article id="contabilidade"><div class="txt"><a class="voltar" href="#projetos">← Voltar</a><h1>Ativo Contabilidade</h1><p>Projeto para um cliente real: a landing page de um escritório de contabilidade, com foco em conversão e atendimento direto para MEIs, autônomos e pequenas empresas.</p>
+<p class="acoes"><a href="https://ativocontabilidade.vercel.app" target="_blank" rel="noopener">Abrir o site ↗</a></p>
 <h2>O que eu fiz</h2><p>Desenvolvi toda a interface do zero em código puro, estruturei a hierarquia visual das seções para facilitar a leitura e garanti responsividade completa para celular e desktop, além de configurar o deploy contínuo.</p>
 <h2>Tecnologias</h2><div class="tags"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Design Responsivo</span><span>Google Maps</span><span>Vercel</span></div>
-<h2>Destaque técnico</h2><p>Organizar bastante informação comercial — serviços, comparativos, planos e dúvidas frequentes — sem poluir a tela, usando interações leves em JavaScript puro (como o FAQ expansível e a navegação fluida) para manter o carregamento rápido.</p>
-<p class="acoes"><a href="https://ativocontabilidade.vercel.app" target="_blank" rel="noopener">Ver o site ↗</a></p></div></article>
+<h2>Destaque técnico</h2><p>Organizar bastante informação comercial — serviços, comparativos, planos e dúvidas frequentes — sem poluir a tela, usando interações leves em JavaScript puro (como o FAQ expansível e a navegação fluida) para manter o carregamento rápido.</p></div></article>
 
-<article id="sobre"><div class="txt"><h1>Sobre</h1><p>Sou Pedro Terra, estudante de Análise e Desenvolvimento de Sistemas, com formatura prevista para 08/2028. Gosto de criar sites e tirar ideias do papel, como os projetos deste portfólio. Procuro um estágio ou uma vaga júnior em desenvolvimento web, onde eu possa aprender na prática e contribuir com a equipe.</p><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>TypeScript</span><span>Python</span><span>Flask</span><span>Git</span><span>Vercel</span></div></div></article>
+<article id="sobre"><div class="txt"><h1>Sobre</h1><p>Sou Pedro Terra, estudante de Análise e Desenvolvimento de Sistemas, com formatura prevista para 08/2028. Gosto de criar sites e tirar ideias do papel, como os projetos deste portfólio. Procuro um estágio ou uma vaga júnior em desenvolvimento web, onde eu possa aprender na prática e contribuir com a equipe.</p><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>TypeScript</span><span>Python</span><span>Flask</span><span>Git</span><span>Vercel</span></div><h2>Disponibilidade</h2><p>Remoto para qualquer lugar do Brasil, ou presencial/híbrido na minha região, no Paraná. Também aceito projetos pontuais como freelancer.</p></div></article>
 
 <article id="contato"><div class="txt"><h1>Contato</h1>
 <p><a id="email-link" href="mailto:dev.pedroterra@gmail.com" title="Clique para copiar">dev.pedroterra@gmail.com</a><span id="copiado-msg" class="copiado-msg">Copiado!</span></p>
 <p><a href="https://www.linkedin.com/in/phtstack/" target="_blank" rel="noopener">LinkedIn</a></p>
 <p><a href="https://github.com/pedroterra-dev" target="_blank" rel="noopener">GitHub</a></p>
 <p><a href="Curriculo.pdf" download="Curriculo-Pedro-Terra.pdf">Baixar currículo</a></p>
-</div></article>
-
-<article id="faq"><div class="txt"><h1>FAQ</h1>
-<h2>Você está disponível para novas oportunidades?</h2>
-<p>Sim. Busco uma oportunidade como desenvolvedor júnior ou estagiário, e também aceito projetos pontuais como freelancer.</p>
-<h2>Trabalha remoto ou presencial?</h2>
-<p>Moro no Paraná, então atuo 100% remoto para qualquer lugar do Brasil, ou presencial/híbrido na região.</p>
-<h2>Quais tecnologias você usa no dia a dia?</h2>
-<p>No front-end, HTML, CSS, JavaScript e TypeScript. No back-end, Python (Flask) e consumo de APIs, além de Git, GitHub e Vercel para versionamento e deploy.</p>
-<h2>Você desenvolve sites sob encomenda?</h2>
-<p>Sim. Crio landing pages e sites institucionais sob medida — rápidos, responsivos e prontos para o ar, como o projeto da Ativo Contabilidade.</p>
-<h2>Qual é a sua formação?</h2>
-<p>Estou cursando Análise e Desenvolvimento de Sistemas (ADS) e complemento a graduação construindo projetos práticos no dia a dia.</p>
-<h2>Qual a melhor forma de falar com você?</h2>
-<p>Pelo e-mail ou LinkedIn — os links estão na aba <a href="#contato">Contato</a>. Costumo responder rápido por lá.</p>
 </div></article>
 </main>
 <footer>© Pedro Terra</footer>
@@ -190,14 +181,14 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
   </g>
 </svg>
 <script>
-const tints=[[1,.38,.08],[.1,.24,.72],[.08,.55,.45]];let goal=[.6,.65,.8],col=[...goal];
+const tints=[[1,.38,.08],[.1,.24,.72]];let goal=[.6,.65,.8],col=[...goal];
 function route(){
   let id=location.hash.slice(1);
   if(!document.getElementById(id))id='home';
   const aba=id==='hype'||id==='contabilidade'?'projetos':id;
   document.querySelectorAll('article').forEach(a=>a.classList.toggle('on',a.id===id));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+aba?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  goal=id==='hype'?tints[0]:id==='contabilidade'?tints[1]:id==='faq'?tints[2]:[.6,.65,.8];
+  goal=id==='hype'?tints[0]:id==='contabilidade'?tints[1]:[.6,.65,.8];
   document.querySelector('main').scrollTop=0;
   window.scrollTo(0,0);
 }
