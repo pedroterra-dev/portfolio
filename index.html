@@ -141,12 +141,12 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
 </article>
 
 <article id="projetos">
-<a class="proj" href="#hype" data-c="0">Hype List</a><small>Portal de jogos com API própria · 2026</small>
-<a class="abrir" href="https://myhypelist.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Hype List">Abrir o site ↗</a>
-<a class="proj" href="#contabilidade" data-c="1">Ativo Contabilidade</a><small>Site para cliente · 2026</small>
-<a class="abrir" href="https://ativocontabilidade.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Ativo Contabilidade">Abrir o site ↗</a>
-<a class="proj" href="#lumen" data-c="2">Lumen</a><small>Controle financeiro com contas de usuário · 2026</small>
+<a class="proj" href="#lumen">Lumen</a><small>Controle financeiro com contas de usuário · 2026</small>
 <a class="abrir" href="https://lumencash.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Lumen">Abrir o site ↗</a>
+<a class="proj" href="#hype">Hype List</a><small>Portal de jogos com API própria · 2026</small>
+<a class="abrir" href="https://myhypelist.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Hype List">Abrir o site ↗</a>
+<a class="proj" href="#contabilidade">Ativo Contabilidade</a><small>Site para cliente · 2026</small>
+<a class="abrir" href="https://ativocontabilidade.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Ativo Contabilidade">Abrir o site ↗</a>
 </article>
 
 <article id="hype"><div class="txt"><a class="voltar" href="#projetos">← Voltar</a><h1>Hype List</h1><p>Um portal que criei para uso pessoal, reunindo o que acompanho sobre jogos, hardware e animes: calendário de lançamentos, promoções de várias plataformas e as notícias mais recentes.</p>
@@ -190,20 +190,18 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
   </g>
 </svg>
 <script>
-const tints=[[1,.38,.08],[.1,.24,.72],[.08,.6,.38]],projetos=['hype','contabilidade','lumen'];let goal=[.6,.65,.8],col=[...goal];
+const projetos=['lumen','hype','contabilidade'],COR=[.6,.65,.8]; // cor do granulado
 function route(){
   let id=location.hash.slice(1);
   if(!document.getElementById(id))id='home';
   const aba=projetos.includes(id)?'projetos':id;
   document.querySelectorAll('article').forEach(a=>a.classList.toggle('on',a.id===id));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+aba?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  goal=tints[projetos.indexOf(id)]||[.6,.65,.8];
   document.querySelector('main').scrollTop=0;
   window.scrollTo(0,0);
 }
 if(performance.getEntriesByType('navigation')[0]?.type==='reload')history.replaceState(null,'',location.pathname+location.search);
 addEventListener('hashchange',route);route();
-document.querySelectorAll('.proj').forEach(a=>{a.onmouseenter=a.onfocus=()=>goal=tints[a.dataset.c];a.onmouseleave=a.onblur=()=>{if(location.hash==='#projetos')goal=[.6,.65,.8]}});
 
 // Cursor Odradek + mapa de dano das linhas do fundo
 const c=document.getElementById('c'),cur=document.getElementById('odradek');
@@ -389,7 +387,6 @@ void main(){
     if(c.width!==c.clientWidth||c.height!==c.clientHeight){
       c.width=c.clientWidth;c.height=c.clientHeight;g.viewport(0,0,c.width,c.height);
     }
-    col=col.map((v,i)=>v+(goal[i]-v)*.05);
     smx+=(mx-smx)*.06;
     smy+=(my-smy)*.06;
     const cura=Math.exp(-dt/DANO_VOLTA);
@@ -409,7 +406,7 @@ void main(){
     g.uniform2f(R,c.width,c.height);
     g.uniform2f(PM,smx,smy);
     g.uniform1f(T,still?0:ms/1000);
-    g.uniform3fv(K,col);
+    g.uniform3fv(K,COR);
     g.uniform4fv(BT,btData);
     g.drawArrays(g.TRIANGLES,0,3);
     requestAnimationFrame(draw);
