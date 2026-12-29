@@ -145,6 +145,8 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
 <a class="abrir" href="https://myhypelist.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Hype List">Abrir o site ↗</a>
 <a class="proj" href="#contabilidade" data-c="1">Ativo Contabilidade</a><small>Site para cliente · 2026</small>
 <a class="abrir" href="https://ativocontabilidade.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Ativo Contabilidade">Abrir o site ↗</a>
+<a class="proj" href="#lumen" data-c="2">Lumen</a><small>Controle financeiro com contas de usuário · 2026</small>
+<a class="abrir" href="https://lumencash.vercel.app" target="_blank" rel="noopener" aria-label="Abrir o site Lumen">Abrir o site ↗</a>
 </article>
 
 <article id="hype"><div class="txt"><a class="voltar" href="#projetos">← Voltar</a><h1>Hype List</h1><p>Um portal que criei para uso pessoal, reunindo o que acompanho sobre jogos, hardware e animes: calendário de lançamentos, promoções de várias plataformas e as notícias mais recentes.</p>
@@ -159,6 +161,13 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
 <h2>O que eu fiz</h2><p>Desenvolvi toda a interface do zero em código puro, estruturei a hierarquia visual das seções para facilitar a leitura e garanti responsividade completa para celular e desktop, além de configurar o deploy contínuo.</p>
 <h2>Tecnologias</h2><div class="tags"><span>HTML5</span><span>CSS3</span><span>JavaScript</span><span>Design Responsivo</span><span>Google Maps</span><span>Vercel</span></div>
 <h2>Destaque técnico</h2><p>Organizar bastante informação comercial — serviços, comparativos, planos e dúvidas frequentes — sem poluir a tela, usando interações leves em JavaScript puro (como o FAQ expansível e a navegação fluida) para manter o carregamento rápido.</p></div></article>
+
+<article id="lumen"><div class="txt"><a class="voltar" href="#projetos">← Voltar</a><h1>Lumen</h1><p>Um controle financeiro pessoal: entradas e gastos, contas a pagar, compras parceladas e no cartão, metas com prazo, limites por categoria e relatórios em gráficos. Dá para testar pela demonstração, sem cadastro.</p>
+<p class="acoes"><a href="https://lumencash.vercel.app" target="_blank" rel="noopener">Abrir o site ↗</a></p>
+<h2>O que eu fiz</h2><p>Criei o projeto inteiro, do front-end ao back-end: as telas, a API em Node.js, o banco de dados PostgreSQL no Neon, o sistema de login e a publicação na Vercel.</p>
+<h2>Tecnologias</h2><div class="tags"><span>Node.js</span><span>Express</span><span>PostgreSQL</span><span>Neon</span><span>JavaScript</span><span>Tailwind CSS</span><span>Vercel</span></div>
+<h2>Destaque técnico</h2><p>As parcelas de uma compra ficam ligadas entre si: ao editar uma, dá para atualizar as outras de uma vez, e cada uma mantém seu número e a situação de pagamento. As contas fixas se repetem sozinhas, sempre com os próximos 12 meses já lançados.</p>
+<h2>Decisão técnica</h2><p>Cada visitante da demonstração recebe uma conta só dele, com dados fictícios, apagada ao sair ou depois de 24 horas. Nas contas reais, as senhas são guardadas com bcrypt, e as tentativas de login são limitadas pelo banco, já que na nuvem a memória do servidor não é permanente.</p></div></article>
 
 <article id="sobre"><div class="txt"><h1>Sobre</h1><p>Sou Pedro Terra, estudante de Análise e Desenvolvimento de Sistemas, com formatura prevista para 08/2028. Gosto de criar sites e tirar ideias do papel, como os projetos deste portfólio. Procuro um estágio ou uma vaga júnior em desenvolvimento web, onde eu possa aprender na prática e contribuir com a equipe.</p><div class="tags"><span>HTML</span><span>CSS</span><span>JavaScript</span><span>TypeScript</span><span>Python</span><span>Flask</span><span>Git</span><span>Vercel</span></div><h2>Disponibilidade</h2><p>Remoto para qualquer lugar do Brasil, ou presencial/híbrido na minha região, no Paraná. Também aceito projetos pontuais como freelancer.</p></div></article>
 
@@ -181,14 +190,14 @@ header b,#intro span{font-family:'Jost',sans-serif;text-transform:uppercase;lett
   </g>
 </svg>
 <script>
-const tints=[[1,.38,.08],[.1,.24,.72]];let goal=[.6,.65,.8],col=[...goal];
+const tints=[[1,.38,.08],[.1,.24,.72],[.08,.6,.38]],projetos=['hype','contabilidade','lumen'];let goal=[.6,.65,.8],col=[...goal];
 function route(){
   let id=location.hash.slice(1);
   if(!document.getElementById(id))id='home';
-  const aba=id==='hype'||id==='contabilidade'?'projetos':id;
+  const aba=projetos.includes(id)?'projetos':id;
   document.querySelectorAll('article').forEach(a=>a.classList.toggle('on',a.id===id));
   document.querySelectorAll('nav a').forEach(a=>a.getAttribute('href')==='#'+aba?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
-  goal=id==='hype'?tints[0]:id==='contabilidade'?tints[1]:[.6,.65,.8];
+  goal=tints[projetos.indexOf(id)]||[.6,.65,.8];
   document.querySelector('main').scrollTop=0;
   window.scrollTo(0,0);
 }
